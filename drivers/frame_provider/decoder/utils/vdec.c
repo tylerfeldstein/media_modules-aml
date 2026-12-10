@@ -2081,18 +2081,12 @@ static void vdec_sync_input_write(struct vdec_s *vdec)
 				STBUF_READ(&vdec->vbuf, get_wp));
 		}
 	} else if (vdec->input.target == VDEC_INPUT_TARGET_HEVC) {
-		if (is_support_no_parser()) {
-			if (!vdec->master) {
-				WRITE_VREG(HEVC_STREAM_WR_PTR,
-					STBUF_READ(&vdec->vbuf, get_wp));
-			} else {
-				STBUF_WRITE(&vdec->vbuf, set_wp,
-					STBUF_READ(&vdec->master->vbuf, get_wp));
-			}
-		} else {
-			WRITE_VREG(HEVC_STREAM_WR_PTR,
-				STBUF_READ(&vdec->vbuf, get_wp));
-		}
+		if (is_support_no_parser() && vdec->master)
+			STBUF_WRITE(&vdec->vbuf, set_wp,
+				STBUF_READ(&vdec->master->vbuf, get_wp));
+		/* a slave needs this too, the swapped in pointer is old */
+		WRITE_VREG(HEVC_STREAM_WR_PTR,
+			STBUF_READ(&vdec->vbuf, get_wp));
 	}
 }
 
